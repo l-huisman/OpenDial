@@ -117,7 +117,7 @@ target_link_libraries(engine PUBLIC nrsc5 rtlsdr fftw3f faad_hdc pthread)
 # The app's core: shared Windows sources + the Linux parts
 add_library(core STATIC
     ${WIN_SRC}/engine.cpp ${WIN_SRC}/signal.cpp ${WIN_SRC}/stations.cpp ${WIN_SRC}/store.cpp
-    ${WIN_SRC}/mapfeed.cpp ${WIN_SRC}/radio.cpp
+    ${WIN_SRC}/mapfeed.cpp ${WIN_SRC}/radio.cpp ${WIN_SRC}/band.cpp
     ${WIN_SRC}/coverart.cpp src/http_curl.cpp
     src/util.cpp src/audio.cpp src/imaging.cpp src/recorder.cpp compat/winshim.cpp)
 set_target_properties(core PROPERTIES CXX_STANDARD 17)
@@ -135,6 +135,11 @@ target_compile_definitions(opendial PRIVATE HIDEF_VERSION="${OPENDIAL_VERSION}")
 add_executable(coverart_tests EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/../windows/tests/coverart_tests.cpp)
 set_target_properties(coverart_tests PROPERTIES CXX_STANDARD 17)
 target_link_libraries(coverart_tests core)
+
+# The band plans and the region setting: unit tests (shared with Windows).
+add_executable(band_tests EXCLUDE_FROM_ALL ${CMAKE_SOURCE_DIR}/../windows/tests/band_tests.cpp)
+set_target_properties(band_tests PROPERTIES CXX_STANDARD 17)
+target_link_libraries(band_tests core)
 
 set(DATA_OUT ${CMAKE_BINARY_DIR}/data)
 add_custom_command(TARGET opendial POST_BUILD

@@ -28,8 +28,14 @@ bool endsWith(const std::string &s, const std::string &p);
 long long nowMs();                                    // monotonic (GetTickCount64)
 long long wallMs();                                   // Unix time in ms (UTC)
 
-// FM/AM frequencies, the Americas band (FmBand.AMERICAS on Android).
+// FM/AM frequencies and the region's band plan (band.cpp; FmBand on Android).
 namespace band {
+enum Region { AMERICAS, WORLD, JAPAN, BRAZIL, REGIONS };   // saved in the settings as a number
+int knownRegion(int region);                          // an unknown number -> AMERICAS
+void setRegion(int region);
+int region();
+std::vector<std::string> regionNames();               // for Settings, in the order of Region
+int deemphasisUs();                                   // FM: 75 or 50
 const int AM_BELOW_HZ = 30000000;
 inline bool isAm(int hz) { return hz > 0 && hz < AM_BELOW_HZ; }
 std::string mhzText(int hz);                          // "95.5", "87.75"
@@ -37,5 +43,7 @@ std::string freqText(int hz);                         // FM "95.5", AM "1260"
 std::string bandText(int hz);                         // "95.5 FM", "1260 AM"
 int step(int hz, bool up);                            // next channel, wraps around
 int parseTyped(const std::string &text);              // "101.1" or "1260" -> Hz, -1 = no
-bool valid(int hz);
+std::string typingHelp();                             // "Enter FM 87.5-108.0 MHz, or AM ..."
+bool valid(int hz);                                   // in this region
+bool validAnywhere(int hz);                           // in some region (favorites from another one)
 }  // namespace band

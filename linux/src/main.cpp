@@ -1067,7 +1067,7 @@ int tuneDialog() {
     int hz = -1;
     bool ok = askLine("Tune to", "FM in MHz (e.g. 101.1) or AM in kHz (e.g. 1260):", "_Tune", v, [&](const std::string &t) {
         hz = band::parseTyped(t);
-        if (hz < 0) message("Tune to", "Enter FM 87.75\xE2\x80\x93" "107.9 MHz, or AM 530\xE2\x80\x93" "1700 kHz (10 kHz steps).");
+        if (hz < 0) message("Tune to", band::typingHelp());
         return hz >= 0;
     });
     return ok ? hz : -1;
@@ -1087,7 +1087,7 @@ const int GAIN_STEPS[] = {0, 9, 14, 27, 37, 77, 87, 125, 144, 157, 166, 197, 207
 const int IQ_LIMITS[] = {30, 60, 120, 300, 900, 0};   // as on Android; 0 = no limit
 
 struct SettingsUi {
-    GtkWidget *device, *spyLabel, *spyAddr, *gain, *hdMode, *mismatch, *stereo, *amBw, *amDeemph;
+    GtkWidget *device, *spyLabel, *spyAddr, *region, *gain, *hdMode, *mismatch, *stereo, *amBw, *amDeemph;
     GtkWidget *blocked, *logos, *recWhat, *recLimit, *recFolder;
     GtkWidget *coverArt, *coverMb, *coverDays, *coverUsage;
     std::wstring folder;
@@ -1166,6 +1166,9 @@ void settingsDialog() {
     gtk_entry_set_text(GTK_ENTRY(ui.spyAddr), app.cfg.spyAddr.c_str());
     gtk_entry_set_placeholder_text(GTK_ENTRY(ui.spyAddr), "e.g. 192.168.1.20 or 192.168.1.20:5555");
     gtk_grid_attach(GTK_GRID(grid), ui.spyAddr, 1, row++, 2, 1);
+    rowLabel(grid, row, "Region:");
+    ui.region = combo(band::regionNames(), app.cfg.region);
+    gtk_grid_attach(GTK_GRID(grid), ui.region, 1, row++, 2, 1);
     std::vector<std::string> gains{"Auto (recommended)"};
     int gsel = 0;
     for (int i = 0; i < (int)(sizeof GAIN_STEPS / sizeof GAIN_STEPS[0]); i++) {
@@ -1328,6 +1331,8 @@ void settingsDialog() {
         app.cfg.source = dev == ui.spyIndex ? 1 : 0;
         if (app.cfg.source == 0) app.cfg.device = dev;
         app.cfg.spyAddr = trim(gtk_entry_get_text(GTK_ENTRY(ui.spyAddr)));
+        app.cfg.region = std::max(comboGet(ui.region), 0);
+        band::setRegion(app.cfg.region);
         app.cfg.audioSource = std::max(comboGet(ui.hdMode), 0);
         app.cfg.unmatchedPlaysHd = comboGet(ui.mismatch) != 1;
         app.cfg.stereoMode = std::max(comboGet(ui.stereo), 0);
@@ -1351,7 +1356,7 @@ void settingsDialog() {
                 if (old.gainTenths != app.cfg.gainTenths) app.radio->applyGain();
                 if (old.audioSource != app.cfg.audioSource || old.unmatchedPlaysHd != app.cfg.unmatchedPlaysHd ||
                     old.stereoMode != app.cfg.stereoMode || old.amBandwidthHz != app.cfg.amBandwidthHz ||
-                    old.amDeemphasis != app.cfg.amDeemphasis)
+                    old.amDeemphasis != app.cfg.amDeemphasis || old.region != app.cfg.region)
                     app.radio->applyAudioSettings();
             }
         }
@@ -1363,7 +1368,7 @@ void settingsDialog() {
 
 
 void tuneTo(int hz, int program = 0) {
-    if (!band::valid(hz)) return;
+    if (!band::validAnywhere(hz)) return;
     app.cfg.freqHz = hz;
     app.cfg.program = program;
     app.program = program;

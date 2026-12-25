@@ -12,6 +12,7 @@ struct Preset {
 };
 
 struct Settings {
+    int region = 0;                   // band::Region: 0 Americas, 1 Europe and most of the world, 2 Japan, 3 Brazil
     int freqHz = 95500000;
     int program = 0;
     int gainTenths = -1;              // -1 = auto

@@ -171,11 +171,11 @@ void Radio::startStream(int hz) {
     eng::setAudioSource(cfg_.audioSource);
     eng::setBlendUnmatched(cfg_.unmatchedPlaysHd);
     eng::setStereoMode(cfg_.stereoMode);
-    eng::setDeemphasis(75);                          // the Americas
+    eng::setDeemphasis(band::deemphasisUs());
     eng::setAmBandwidth(cfg_.amBandwidthHz);
     eng::setAmDeemphasis(cfg_.amDeemphasis);
-    // Who is licensed on this frequency (the built-in FCC list), FM only.
-    std::string calls = band::isAm(hz) ? "" : stations::callsOn(hz);
+    // Who is licensed on this frequency (the built-in FCC list), FM in the Americas only.
+    std::string calls = band::isAm(hz) || band::region() != band::AMERICAS ? "" : stations::callsOn(hz);
     eng::setChannelCalls(calls, !band::isAm(hz));
     logocache::Owner owner;
     if (!band::isAm(hz) && logocache::owner(hz, owner))
@@ -273,6 +273,7 @@ void Radio::applyAudioSettings() {
         eng::setAudioSource(c.audioSource);
         eng::setBlendUnmatched(c.unmatchedPlaysHd);
         eng::setStereoMode(c.stereoMode);
+        eng::setDeemphasis(band::deemphasisUs());
         eng::setAmBandwidth(c.amBandwidthHz);
         eng::setAmDeemphasis(c.amDeemphasis);
     });

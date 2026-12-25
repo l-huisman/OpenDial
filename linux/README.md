@@ -17,6 +17,9 @@ Cover art online (Settings, off by default) uses libcurl; its unit tests are sha
 `cmake --build build-linux --target coverart_tests && build-linux/coverart_tests` (`--live` also
 looks up real songs on iTunes and MusicBrainz). The cache is `~/.local/share/opendial/cover_art`.
 
+The band plans (Settings > Region) have shared unit tests too:
+`cmake --build build-linux --target band_tests && XDG_CONFIG_HOME=$(mktemp -d) build-linux/band_tests`.
+
 ## Packages
 
     linux/package.sh 2.1-test6  # -> dist/opendial_2.1-test6_amd64.deb and dist/opendial-2.1-test6-linux-x86_64.tar.gz

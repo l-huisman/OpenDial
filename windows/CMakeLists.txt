@@ -80,7 +80,7 @@ target_link_libraries(engine PUBLIC nrsc5 rtlsdr usb-1.0 fftw3f faad_hdc ws2_32)
 
 
 # ---- the Windows app ----
-add_library(core STATIC src/engine.cpp src/audio.cpp src/util.cpp src/signal.cpp src/stations.cpp
+add_library(core STATIC src/engine.cpp src/audio.cpp src/util.cpp src/band.cpp src/signal.cpp src/stations.cpp
     src/store.cpp src/imaging.cpp src/mapfeed.cpp src/radio.cpp src/recorder.cpp
     src/coverart.cpp src/http_win.cpp)
 set_target_properties(core PROPERTIES CXX_STANDARD 17)
@@ -108,3 +108,10 @@ set_target_properties(coverart_tests PROPERTIES CXX_STANDARD 17)
 target_include_directories(coverart_tests PRIVATE src)
 target_link_libraries(coverart_tests core)
 target_link_options(coverart_tests PRIVATE -static -municode)
+
+# The band plans and the region setting: unit tests.  ninja -C build band_tests
+add_executable(band_tests EXCLUDE_FROM_ALL tests/band_tests.cpp)
+set_target_properties(band_tests PROPERTIES CXX_STANDARD 17)
+target_include_directories(band_tests PRIVATE src)
+target_link_libraries(band_tests core)
+target_link_options(band_tests PRIVATE -static -municode)

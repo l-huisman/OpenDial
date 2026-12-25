@@ -1013,7 +1013,7 @@ INT_PTR CALLBACK tuneProc(HWND dlg, UINT msg, WPARAM wp, LPARAM) {
             GetDlgItemTextW(dlg, IDC_FREQ, buf, 64);
             int hz = band::parseTyped(narrow(buf));
             if (hz < 0) {
-                MessageBoxW(dlg, L"Enter FM 87.75–107.9 MHz, or AM 530–1700 kHz (10 kHz steps).", L"Tune to", MB_ICONINFORMATION);
+                MessageBoxW(dlg, widen(band::typingHelp()).c_str(), L"Tune to", MB_ICONINFORMATION);
                 return TRUE;
             }
             EndDialog(dlg, hz);
@@ -1117,6 +1117,8 @@ INT_PTR CALLBACK settingsProc(HWND dlg, UINT msg, WPARAM wp, LPARAM) {
         SetDlgItemTextW(dlg, IDC_SPYADDR, widen(app.cfg.spyAddr).c_str());
         SendDlgItemMessageW(dlg, IDC_SPYADDR, EM_SETCUEBANNER, TRUE, (LPARAM)L"e.g. 192.168.1.20 or 192.168.1.20:5555");
         spyRowShown(dlg);
+        for (const std::string &name : band::regionNames()) comboAdd(dlg, IDC_REGION, name);
+        comboSet(dlg, IDC_REGION, app.cfg.region);
         comboAdd(dlg, IDC_GAIN, "Auto (recommended)");
         int sel = 0;
         for (int i = 0; i < (int)(sizeof GAIN_STEPS / sizeof GAIN_STEPS[0]); i++) {
@@ -1212,6 +1214,8 @@ INT_PTR CALLBACK settingsProc(HWND dlg, UINT msg, WPARAM wp, LPARAM) {
             wchar_t addr[256] = L"";
             GetDlgItemTextW(dlg, IDC_SPYADDR, addr, 256);
             app.cfg.spyAddr = trim(narrow(addr));
+            app.cfg.region = std::max(comboGet(dlg, IDC_REGION), 0);
+            band::setRegion(app.cfg.region);
             app.cfg.audioSource = std::max(comboGet(dlg, IDC_HDMODE), 0);
             app.cfg.unmatchedPlaysHd = comboGet(dlg, IDC_MISMATCH) != 1;
             app.cfg.stereoMode = std::max(comboGet(dlg, IDC_STEREO), 0);
@@ -1236,7 +1240,7 @@ INT_PTR CALLBACK settingsProc(HWND dlg, UINT msg, WPARAM wp, LPARAM) {
                     if (old.gainTenths != app.cfg.gainTenths) app.radio->applyGain();
                     if (old.audioSource != app.cfg.audioSource || old.unmatchedPlaysHd != app.cfg.unmatchedPlaysHd ||
                         old.stereoMode != app.cfg.stereoMode || old.amBandwidthHz != app.cfg.amBandwidthHz ||
-                        old.amDeemphasis != app.cfg.amDeemphasis)
+                        old.amDeemphasis != app.cfg.amDeemphasis || old.region != app.cfg.region)
                         app.radio->applyAudioSettings();
                 }
             }
@@ -1254,7 +1258,7 @@ INT_PTR CALLBACK settingsProc(HWND dlg, UINT msg, WPARAM wp, LPARAM) {
 // ------------------------------------------------------------------ actions
 
 void tuneTo(int hz, int program = 0) {
-    if (!band::valid(hz)) return;
+    if (!band::validAnywhere(hz)) return;
     app.cfg.freqHz = hz;
     app.cfg.program = program;
     app.program = program;

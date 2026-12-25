@@ -12,6 +12,7 @@
 #define IDC_STEREO          1014
 #define IDC_AMBW            1015
 #define IDC_AMDEEMPH        1016
+#define IDC_REGION          1017
 #define IDC_BLOCKED         1020
 #define IDC_CLEARBLOCKED    1021
 #define IDC_LOGOS           1022

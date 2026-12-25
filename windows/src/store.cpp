@@ -26,8 +26,10 @@ static std::string iniStr(const wchar_t *sec, const wchar_t *key) {
 
 void Settings::load() {
     const wchar_t *S = L"Radio";
+    region = band::knownRegion(iniInt(S, L"Region", band::AMERICAS));
+    band::setRegion(region);
     freqHz = iniInt(S, L"Frequency", freqHz);
-    if (!band::valid(freqHz)) freqHz = 95500000;
+    if (!band::validAnywhere(freqHz)) freqHz = 95500000;
     program = std::min(std::max(iniInt(S, L"Program", 0), 0), 7);
     gainTenths = iniInt(S, L"Gain", -1);
     audioSource = std::min(std::max(iniInt(S, L"AudioSource", 2), 0), 2);
@@ -64,7 +66,7 @@ void Settings::load() {
         pr.freqHz = atoi(p[0].c_str());
         pr.program = atoi(p[1].c_str());
         if (p.size() > 2) pr.name = p[2];
-        if (band::valid(pr.freqHz)) presets.push_back(pr);
+        if (band::validAnywhere(pr.freqHz)) presets.push_back(pr);
     }
 }
 
@@ -75,6 +77,7 @@ void Settings::save() const {
     };
     auto num = [&](const wchar_t *sec, const wchar_t *key, int v) { put(sec, key, fmt("%d", v)); };
     const wchar_t *S = L"Radio";
+    num(S, L"Region", region);
     num(S, L"Frequency", freqHz);
     num(S, L"Program", program);
     num(S, L"Gain", gainTenths);

@@ -9,7 +9,8 @@ for Windows and keeps your settings and favorites.
 
 ## What it does
 
-- Tunes FM (87.75-107.9 MHz) and AM (530-1700 kHz) and plays HD1-HD8, with analog-to-HD blend
+- Tunes FM and AM on the band plan of your region (Settings > Region: the Americas, Europe and
+  most of the world, Japan or Brazil), with the right FM de-emphasis (75 or 50 µs), and plays HD1-HD8, with analog-to-HD blend
   ("Auto"), as on Android.
 - Shows the station name, slogan, song, album art and station logo.
 - Shows traffic and weather maps for stations that send them (TTN and HERE), on the same
